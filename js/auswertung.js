@@ -6,6 +6,7 @@
 
 let gewaehlterFilter = 'alle';  // 'alle', 'training', 'spiel'
 let diagrammArt = 'gesamt';     // Wurfart oder Tagesform im Fortschrittsdiagramm
+let diagrammUnterart = '';      // '' = alle Unterarten zusammen
 let diagrammZeit = 'alles';     // Zeitraum im Fortschrittsdiagramm
 let zonenAnsicht = 'zonen';     // 'zonen' (Prozent pro Zone) oder 'wuerfe' (jeder Wurf)
 
@@ -51,11 +52,21 @@ function zeigeGesamt(eintraege) {
 
 function zeigeProArt(eintraege) {
   const summe = summiereEintraege(eintraege);
+  const unter = summiereUnterarten(eintraege);
   document.getElementById('stat-pro-art').innerHTML = WURFARTEN.map((art) => {
     const w = summe.proArt[art.id];
     const quote = berechneQuote(w.treffer, w.versuche);
     const form = berechneForm(eintraege, art.id);
     const pfeil = form ? { besser: '▲', schlechter: '▼', gleich: '' }[form.richtung] : '';
+
+    // Unterarten darunter (nur die, mit denen schon geworfen wurde)
+    const unterZeilen = (UNTERARTEN[art.id] || [])
+      .filter((u) => unter[art.id][u.id].versuche > 0)
+      .map((u) => {
+        const t = unter[art.id][u.id];
+        return `<div class="unter-zeile"><span>${u.name} <small>${t.treffer}/${t.versuche}</small></span><strong>${quoteText(berechneQuote(t.treffer, t.versuche))}</strong></div>`;
+      }).join('');
+
     return `
       <div class="art-zeile">
         <div class="art-zeile-kopf">
@@ -63,6 +74,7 @@ function zeigeProArt(eintraege) {
           <span><small class="form-${form ? form.richtung : ''}">${pfeil}</small> ${quoteText(quote)}</span>
         </div>
         <div class="balken"><div class="balken-fuellung" style="width: ${quote || 0}%"></div></div>
+        ${unterZeilen}
       </div>`;
   }).join('');
 }
@@ -93,8 +105,20 @@ function zeigeZonen(eintraege) {
 
 // ---------- Funktion 6: Fortschritts-Diagramm ----------
 
+// Zweite Chip-Reihe für Unterarten – nur sichtbar, wenn die Art welche hat
+function zeigeUnterartChips() {
+  const container = document.getElementById('diagramm-unterart');
+  const unterarten = UNTERARTEN[diagrammArt];
+  container.hidden = !unterarten;
+  if (!unterarten) return;
+  container.innerHTML = [{ id: '', name: 'Alle' }, ...unterarten]
+    .map((u) => `<button type="button" class="chip ${u.id === diagrammUnterart ? 'aktiv' : ''}" data-wert="${u.id}">${u.name}</button>`)
+    .join('');
+}
+
 function zeigeVerlauf(eintraege) {
-  const f = berechneFortschritt(eintraege, diagrammArt, diagrammZeit, heuteAlsText());
+  const schluessel = diagrammUnterart && UNTERARTEN[diagrammArt] ? `${diagrammArt}:${diagrammUnterart}` : diagrammArt;
+  const f = berechneFortschritt(eintraege, schluessel, diagrammZeit, heuteAlsText());
   zeichneLinienDiagramm(document.getElementById('stat-verlauf'), f.punkte,
     f.istTagesform ? SKALA_FORM : SKALA_PROZENT);
 
@@ -181,6 +205,15 @@ function zeigeRekorde(alle) {
 
 function eintragDetailsHtml(e) {
   let html = '';
+  // Unterarten, z. B. "Korbleger: Rechts 2/3 · Reverse links 1/2"
+  for (const art of WURFARTEN) {
+    const teile = e.wuerfe[art.id] && e.wuerfe[art.id].teile;
+    if (!teile) continue;
+    const text = (UNTERARTEN[art.id] || [])
+      .filter((u) => teile[u.id] && teile[u.id].versuche > 0)
+      .map((u) => `${u.name} ${teile[u.id].treffer}/${teile[u.id].versuche}`).join(' · ');
+    if (text) html += `<p><strong>${art.name}:</strong> ${text}</p>`;
+  }
   if (e.spiel) {
     const sp = e.spiel;
     const erg = sp.ergebnis && sp.ergebnis.wir !== null && sp.ergebnis.gegner !== null
@@ -249,7 +282,14 @@ function starteAuswertung() {
   document.getElementById('diagramm-zeit').innerHTML = ZEITRAEUME.map((z) => chip(z, diagrammZeit)).join('');
 
   richteUmschalterEin('filter-typ', (wert) => { gewaehlterFilter = wert; zeigeStatistik(); });
-  richteUmschalterEin('diagramm-art', (wert) => { diagrammArt = wert; verlaufNeuZeichnen(); });
+  richteUmschalterEin('diagramm-art', (wert) => {
+    diagrammArt = wert;
+    diagrammUnterart = '';
+    zeigeUnterartChips();
+    verlaufNeuZeichnen();
+  });
+  richteUmschalterEin('diagramm-unterart', (wert) => { diagrammUnterart = wert; verlaufNeuZeichnen(); });
+  zeigeUnterartChips();
   richteUmschalterEin('diagramm-zeit', (wert) => { diagrammZeit = wert; verlaufNeuZeichnen(); });
   richteUmschalterEin('zonen-ansicht', (wert) => {
     zonenAnsicht = wert;

@@ -22,10 +22,67 @@ const TAGESFORM_WERTE = [
   { id: 'stimmung', name: 'Stimmung' },
 ];
 
-function wurfartName(artId) {
-  if (artId === 'gesamt') return 'Gesamt';
+// Unterkategorien. Die Hauptart ist immer die SUMME ihrer Unterarten.
+// Gespeichert wird das so:
+//   wuerfe.korbleger = { treffer: 5, versuche: 8,
+//     teile: { rechts: {treffer: 3, versuche: 4}, links: {...}, ... } }
+// Ältere Einträge haben kein "teile" – sie zählen dann nur bei der Hauptart.
+const UNTERARTEN = {
+  korbleger: [
+    { id: 'rechts',         name: 'Rechts' },
+    { id: 'links',          name: 'Links' },
+    { id: 'reverse-rechts', name: 'Reverse rechts' },
+    { id: 'reverse-links',  name: 'Reverse links' },
+  ],
+  mitteldistanz: [
+    { id: 'stand',    name: 'Aus dem Stand' },
+    { id: 'bewegung', name: 'Aus der Bewegung' },
+  ],
+  dreier: [
+    { id: 'stand',    name: 'Aus dem Stand' },
+    { id: 'bewegung', name: 'Aus der Bewegung' },
+  ],
+};
+
+// Eine Unterart wird mit "art:teil" angesprochen, z. B. "korbleger:reverse-links"
+function teileSchluessel(schluessel) {
+  const [art, teil] = schluessel.split(':');
+  return { art, teil: teil || null };
+}
+
+// "korbleger:reverse-links" -> "Korbleger Reverse links"
+function wurfartName(schluessel) {
+  if (schluessel === 'gesamt') return 'Gesamt';
+  const { art: artId, teil } = teileSchluessel(schluessel);
   const art = WURFARTEN.find((a) => a.id === artId);
-  return art ? art.name : artId;
+  let name = art ? art.name : artId;
+  if (teil) {
+    const u = (UNTERARTEN[artId] || []).find((x) => x.id === teil);
+    if (u) name += ' ' + u.name.replace('Aus dem', 'aus dem').replace('Aus der', 'aus der');
+  }
+  return name;
+}
+
+// Alle Unterarten mehrerer Einträge zusammenzählen
+// -> { korbleger: { rechts: {treffer, versuche}, ... }, mitteldistanz: {...}, dreier: {...} }
+function summiereUnterarten(eintraege) {
+  const summe = {};
+  for (const artId in UNTERARTEN) {
+    summe[artId] = {};
+    for (const u of UNTERARTEN[artId]) summe[artId][u.id] = { treffer: 0, versuche: 0 };
+  }
+  for (const e of eintraege) {
+    for (const artId in UNTERARTEN) {
+      const teile = e.wuerfe[artId] && e.wuerfe[artId].teile;
+      if (!teile) continue;
+      for (const u of UNTERARTEN[artId]) {
+        if (!teile[u.id]) continue;
+        summe[artId][u.id].treffer += teile[u.id].treffer;
+        summe[artId][u.id].versuche += teile[u.id].versuche;
+      }
+    }
+  }
+  return summe;
 }
 
 // Quote in Prozent. Ohne Versuche gibt es keine Quote -> null.
@@ -74,11 +131,15 @@ function summiereEintraege(eintraege) {
   return { gesamt: summiereWuerfe(proArt), proArt };
 }
 
-// Treffer/Versuche/Quote eines Eintrags für eine Wurfart oder 'gesamt'
-function werteVonEintrag(eintrag, artId) {
-  const w = artId === 'gesamt'
-    ? summiereWuerfe(eintrag.wuerfe)
-    : (eintrag.wuerfe[artId] || { treffer: 0, versuche: 0 });
+// Treffer/Versuche/Quote eines Eintrags für 'gesamt', eine Wurfart
+// oder eine Unterart ("korbleger:links")
+function werteVonEintrag(eintrag, schluessel) {
+  const leer = { treffer: 0, versuche: 0 };
+  const { art, teil } = teileSchluessel(schluessel);
+  let w;
+  if (schluessel === 'gesamt') w = summiereWuerfe(eintrag.wuerfe);
+  else if (teil) w = (eintrag.wuerfe[art] && eintrag.wuerfe[art].teile && eintrag.wuerfe[art].teile[teil]) || leer;
+  else w = eintrag.wuerfe[art] || leer;
   return { treffer: w.treffer, versuche: w.versuche, quote: berechneQuote(w.treffer, w.versuche) };
 }
 

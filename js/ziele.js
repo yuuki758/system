@@ -77,9 +77,11 @@ function legeZielAn(ereignis) {
 }
 
 function starteZiele() {
+  // Auswahl: jede Wurfart, darunter eingerückt ihre Unterarten
   document.getElementById('ziel-art').innerHTML =
-    [...WURFARTEN, { id: 'gesamt', name: 'Alle Würfe (gesamt)' }]
-      .map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
+    WURFARTEN.map((a) => `<option value="${a.id}">${a.name}</option>` +
+      (UNTERARTEN[a.id] || []).map((u) => `<option value="${a.id}:${u.id}">&nbsp;&nbsp;↳ ${wurfartName(a.id + ':' + u.id)}</option>`).join('')
+    ).join('') + '<option value="gesamt">Alle Würfe (gesamt)</option>';
 
   richteUmschalterEin('ziel-typ', (wert) => { zielTyp = wert; });
   document.getElementById('formular-ziel').addEventListener('submit', legeZielAn);

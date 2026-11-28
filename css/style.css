@@ -573,6 +573,21 @@ select.eingabe {
 .datenpunkt.misch { fill: #c58cff; }
 .punkt.serie-misch { background: #c58cff; }
 
+/* ---------- Unterarten (Korbleger links/rechts/reverse, Bewegung) ---------- */
+.chips-umbruch { flex-wrap: wrap; }
+.abstand-unten { margin-bottom: 12px; }
+.unterart { border-top: 1px solid var(--rand); padding: 10px 0 4px; }
+.unterart-kopf { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 6px; }
+.unterart-kopf span:last-child { color: var(--orange); font-size: 14px; font-variant-numeric: tabular-nums; }
+.mini-zaehler-paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.mini-zaehler { min-width: 0; }
+.mini-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-leise); margin-bottom: 4px; }
+.mini-reihe { display: flex; gap: 4px; }
+.mini-reihe .zaehler-knopf { width: 40px; height: 44px; flex-shrink: 0; font-size: 22px; }
+.mini-reihe .zaehler-wert { flex: 1; min-width: 0; width: auto; height: 44px; font-size: 18px; padding: 0; }
+.unter-zeile { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-leise); padding: 3px 0 3px 12px; }
+.unter-zeile strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
 /* ---------- Video-Analyse ---------- */
 .tipp-liste { list-style: none; margin-bottom: 8px; }
 .tipp-liste li { padding: 6px 0 6px 26px; position: relative; color: var(--text-leise); line-height: 1.4; }

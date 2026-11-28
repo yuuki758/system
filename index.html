@@ -51,6 +51,10 @@
             <button type="button" class="umschalter-knopf aktiv modus-treffer" data-wert="treffer">✓ Treffer</button>
             <button type="button" class="umschalter-knopf modus-fehl" data-wert="fehl">✗ Fehlwurf</button>
           </div>
+          <span class="feld-label">Korbleger-Art</span>
+          <div class="chips chips-klein chips-umbruch" id="karte-korbleger"></div>
+          <span class="feld-label">Mitteldistanz & Dreier</span>
+          <div class="chips chips-klein chips-umbruch abstand-unten" id="karte-bewegung"></div>
           <div id="wurfkarte-eingabe" class="spielfeld-rahmen"></div>
           <div class="zeile-knoepfe">
             <button type="button" class="knopf-zweit" id="knopf-rueckgaengig">↶ Rückgängig</button>
@@ -144,6 +148,7 @@
       <h2 class="abschnitt-titel">Fortschritt</h2>
       <div class="karte">
         <div class="chips" id="diagramm-art"></div>
+        <div class="chips chips-klein chips-umbruch" id="diagramm-unterart" hidden></div>
         <div class="chips chips-klein" id="diagramm-zeit"></div>
         <div class="legende">
           <span><i class="punkt serie-training"></i>Training</span>

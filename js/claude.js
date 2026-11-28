@@ -60,9 +60,18 @@ function textFuerClaude() {
     const sA = summiereEintraege(alle).proArt;
     const sT = summiereEintraege(training).proArt;
     const sS = summiereEintraege(spiele).proArt;
+    const uA = summiereUnterarten(alle);
+    const uT = summiereUnterarten(training);
+    const uS = summiereUnterarten(spiele);
     for (const art of WURFARTEN) {
       const w = (s) => prozentText(s[art.id].treffer, s[art.id].versuche);
       z.push(`- ${art.name}: ${w(sA)} | ${w(sT)} | ${w(sS)}`);
+      // Unterarten eingerückt darunter
+      for (const u of UNTERARTEN[art.id] || []) {
+        if (uA[art.id][u.id].versuche === 0) continue;
+        const t = (s) => prozentText(s[art.id][u.id].treffer, s[art.id][u.id].versuche);
+        z.push(`    - ${u.name}: ${t(uA)} | ${t(uT)} | ${t(uS)}`);
+      }
     }
     z.push('');
 
