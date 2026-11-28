@@ -11,6 +11,7 @@ const ANSICHTEN = {
   statistik: { titel: 'Deine Statistik',  zeigen: zeigeStatistik },
   ziele:     { titel: 'Deine Ziele',      zeigen: zeigeZiele },
   plan:      { titel: 'Trainingsplan',    zeigen: zeigePlan },
+  video:     { titel: 'Video-Analyse',    zeigen: zeigeVideo },
   mehr:      { titel: 'Backup & Infos',   zeigen: zeigeBackup },
 };
 
@@ -32,6 +33,7 @@ function starteApp() {
   starteZiele();
   startePlan();
   starteBackup();
+  starteVideo();
 
   document.querySelectorAll('.nav-knopf').forEach((knopf) => {
     knopf.addEventListener('click', () => wechsleAnsicht(knopf.dataset.ansicht));

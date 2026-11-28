@@ -212,6 +212,63 @@
       </form>
     </section>
 
+    <!-- ================= ANSICHT: Video-Analyse ================= -->
+    <section id="ansicht-video" class="ansicht">
+      <div class="karte">
+        <h3 class="karten-titel">So filmst du richtig</h3>
+        <ul class="tipp-liste">
+          <li><strong>Von der Seite</strong> filmen (Wurfarm zur Kamera)</li>
+          <li><strong>Ganzer Körper</strong> im Bild, von Kopf bis Fuß</li>
+          <li>Handy <strong>hinstellen</strong>, nicht in der Hand halten</li>
+          <li><strong>Ein Wurf</strong> pro Video, 3–8 Sekunden</li>
+        </ul>
+
+        <span class="feld-label">Wurfhand</span>
+        <div class="umschalter" id="video-hand">
+          <button type="button" class="umschalter-knopf" data-wert="links">Links</button>
+          <button type="button" class="umschalter-knopf aktiv" data-wert="rechts">Rechts</button>
+        </div>
+
+        <label class="knopf-haupt knopf-label abstand-oben">
+          🎥 Video wählen
+          <input type="file" id="video-datei" accept="video/*" hidden>
+        </label>
+        <p class="hinweis">Auf dem iPhone kannst du hier auch direkt filmen. Die KI läuft auf deinem Handy, das Video wird nirgends hochgeladen. Beim ersten Mal braucht sie Internet (ca. 15 MB).</p>
+      </div>
+
+      <div class="karte" id="video-status" hidden>
+        <p class="text" id="video-status-text"></p>
+        <div class="balken abstand-oben" hidden><div class="balken-fuellung" id="video-status-balken"></div></div>
+      </div>
+
+      <!-- Unsichtbar: hier wird das Video Bild für Bild abgespielt -->
+      <video id="video-quelle" muted playsinline preload="auto" class="unsichtbar"></video>
+
+      <div id="video-ergebnis" hidden>
+        <h2 class="abschnitt-titel">Deine Technik</h2>
+        <div class="karte">
+          <div class="standbilder">
+            <figure><canvas id="bild-setzpunkt"></canvas><figcaption>Ladeposition</figcaption></figure>
+            <figure><canvas id="bild-abwurf"></canvas><figcaption>Abwurf</figcaption></figure>
+          </div>
+          <div id="video-werte"></div>
+        </div>
+
+        <div class="karte" id="video-speichern">
+          <h3 class="karten-titel">War der Wurf drin?</h3>
+          <div class="drei-knoepfe">
+            <button type="button" class="knopf-zweit knopf-treffer" data-treffer="ja">✓ Treffer</button>
+            <button type="button" class="knopf-zweit knopf-fehl" data-treffer="nein">✗ Daneben</button>
+            <button type="button" class="knopf-zweit" data-treffer="egal">Weiß nicht</button>
+          </div>
+          <p class="hinweis">Damit speicherst du die Analyse. Mit genug Würfen zeigt dir die App, was du bei Treffern anders machst.</p>
+        </div>
+      </div>
+
+      <h2 class="abschnitt-titel">Gespeicherte Analysen</h2>
+      <div id="video-verlauf"></div>
+    </section>
+
     <!-- ================= ANSICHT: Mehr / Backup ================= -->
     <section id="ansicht-mehr" class="ansicht">
       <div class="karte">
@@ -246,6 +303,9 @@
     <button type="button" class="nav-knopf" data-ansicht="plan">
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Plan
     </button>
+    <button type="button" class="nav-knopf" data-ansicht="video">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video
+    </button>
     <button type="button" class="nav-knopf" data-ansicht="mehr">
       <svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></svg>Backup
     </button>
@@ -264,6 +324,8 @@
   <script src="js/ziele.js"></script>
   <script src="js/plan.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/videoanalyse.js"></script>
+  <script src="js/video.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

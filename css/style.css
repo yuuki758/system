@@ -533,8 +533,9 @@ select.eingabe {
   background: transparent;
   color: var(--text-leise);
   font: inherit;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -544,6 +545,41 @@ select.eingabe {
 }
 .nav-knopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-knopf.aktiv { color: var(--orange); background: rgba(255, 122, 26, 0.1); }
+
+/* ---------- Video-Analyse ---------- */
+.tipp-liste { list-style: none; margin-bottom: 8px; }
+.tipp-liste li { padding: 6px 0 6px 26px; position: relative; color: var(--text-leise); line-height: 1.4; }
+.tipp-liste li::before { content: '✓'; position: absolute; left: 2px; color: var(--orange); font-weight: 900; }
+.tipp-liste strong { color: var(--text); }
+.knopf-label { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.standbilder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.standbilder figure { margin: 0; }
+.standbilder canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--karte-hell); }
+.standbilder figcaption { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-leise); margin-top: 6px; }
+.technik-zeile { padding: 12px 0 12px 12px; border-top: 1px solid var(--rand); border-left: 4px solid var(--rand); margin-top: 0; }
+.technik-zeile + .technik-zeile { margin-top: 6px; }
+.technik-gut { border-left-color: var(--gut); }
+.technik-mittel { border-left-color: var(--mittel); }
+.technik-schwach { border-left-color: var(--schwach); }
+.technik-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.technik-kopf span { font-weight: 700; }
+.technik-kopf strong { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.technik-gut strong { color: var(--gut); }
+.technik-mittel strong { color: var(--mittel); }
+.technik-schwach strong { color: var(--schwach); }
+.drei-knoepfe { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.drei-knoepfe .knopf-zweit { width: 100%; height: 56px; padding: 0 4px; }
+.knopf-treffer { color: var(--gut) !important; }
+.knopf-fehl { color: var(--schwach) !important; }
+.text-gut { color: var(--gut) !important; }
+.text-mittel { color: var(--mittel) !important; }
+.text-schwach { color: var(--schwach) !important; }
+.abzeichen.fehl { background: rgba(255, 90, 95, 0.15); color: var(--schwach); margin-left: 8px; }
+.vergleich-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px; }
+.vergleich-tabelle th, .vergleich-tabelle td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--rand); }
+.vergleich-tabelle td:first-child, .vergleich-tabelle th:first-child { text-align: left; color: var(--text-leise); }
+.vergleich-tabelle td { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- Kurze Meldung ---------- */
 .meldung {

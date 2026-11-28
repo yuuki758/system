@@ -11,7 +11,8 @@ const Speicher = {
   ALTER_SCHLUESSEL: 'korbjaeger-daten', // so hieß die App vorher – Daten werden übernommen
 
   // Version 1: nur Würfe. Version 2: + Wurfkarte, Spiel, Tagesform, Notiz, Ziele, Plan.
-  VERSION: 2,
+  // Version 3: + Video-Analysen und Wurfhand.
+  VERSION: 3,
 
   leererStand() {
     return {
@@ -21,6 +22,8 @@ const Speicher = {
       plan: null,      // Trainingsplan (null = Standardplan benutzen)
       erledigt: {},    // abgehakte Übungen pro Datum
       letztesBackup: null,
+      videoAnalysen: [], // Technik-Messungen aus Videos (nur Zahlen, kein Video)
+      wurfhand: 'rechts',
     };
   },
 
@@ -59,6 +62,8 @@ const Speicher = {
     if (daten.plan) stand.plan = daten.plan;
     if (daten.erledigt) stand.erledigt = daten.erledigt;
     if (daten.letztesBackup) stand.letztesBackup = daten.letztesBackup;
+    if (Array.isArray(daten.videoAnalysen)) stand.videoAnalysen = daten.videoAnalysen;
+    if (daten.wurfhand) stand.wurfhand = daten.wurfhand;
     return stand;
   },
 
