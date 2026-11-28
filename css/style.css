@@ -1,0 +1,565 @@
+/* =========================================================
+   Farben und Grundwerte – hier zentral ändern, wirkt überall
+   ========================================================= */
+:root {
+  --hintergrund: #0e1014;
+  --karte: #181b22;
+  --karte-hell: #232733;
+  --rand: #2a2f3a;
+  --text: #f2f3f5;
+  --text-leise: #9097a3;
+  --orange: #ff7a1a;
+  --orange-dunkel: #e0600a;
+
+  /* Datenfarben: Training vs. Spiel */
+  --training: #5aa9ff;
+  --spiel: var(--orange);
+
+  /* Bewertung der Zonen */
+  --gut: #3ecf8e;
+  --mittel: #f5b83d;
+  --schwach: #ff5a5f;
+
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Kopfzeile ---------- */
+.kopf {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 16px 8px;
+}
+.kopf h1 {
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+}
+.kopf h1 span { color: var(--orange); }
+.untertitel { color: var(--text-leise); font-size: 14px; }
+
+main { max-width: 560px; margin: 0 auto; padding: 8px 16px 16px; }
+
+.ansicht { display: none; }
+.ansicht.aktiv { display: block; }
+
+/* ---------- Karten & Texte ---------- */
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.karten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.karten-kopf h3, .karten-titel { font-size: 18px; font-weight: 800; }
+.karten-titel { display: block; margin-bottom: 12px; }
+.karten-titel .hinweis { font-weight: 500; margin-left: 6px; }
+
+.feld-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-leise);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+}
+.hinweis { color: var(--text-leise); font-size: 13px; line-height: 1.4; }
+p.hinweis { margin-top: 10px; }
+.text { line-height: 1.5; color: var(--text-leise); }
+.leer { text-align: center; color: var(--text-leise); padding: 20px 8px; list-style: none; }
+.abstand-oben { margin-top: 12px; }
+
+/* Eingabefelder: mind. 16px Schrift, sonst zoomt das iPhone hinein */
+.eingabe {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  margin-bottom: 16px;
+  background: var(--karte-hell);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  color-scheme: dark;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.eingabe:focus, .zaehler-wert:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.textfeld { height: auto; padding: 12px 14px; resize: vertical; margin-bottom: 0; line-height: 1.4; }
+select.eingabe {
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-leise) 50%), linear-gradient(135deg, var(--text-leise) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.zwei-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ---------- Umschalter ---------- */
+.umschalter {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--karte-hell);
+  border-radius: 12px;
+}
+.umschalter-knopf {
+  flex: 1;
+  height: 48px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.umschalter-knopf.aktiv { background: var(--orange); color: #fff; }
+.umschalter-klein { margin-bottom: 12px; }
+.modus-treffer.aktiv { background: var(--gut); color: #0e1014; }
+.modus-fehl.aktiv { background: var(--schwach); color: #fff; }
+
+/* ---------- Zähler ---------- */
+.wurfart-punkte { color: var(--text-leise); font-size: 13px; font-weight: 500; margin-left: 6px; }
+.wurfart-quote { font-size: 22px; font-weight: 800; color: var(--orange); font-variant-numeric: tabular-nums; }
+
+.zaehler {
+  display: grid;
+  grid-template-columns: 1fr 56px 72px 56px;
+  align-items: center;
+  gap: 8px;
+}
+.zaehler + .zaehler { margin-top: 8px; }
+.zaehler-label { color: var(--text-leise); font-size: 15px; font-weight: 600; }
+.zaehler-knopf {
+  height: 56px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--karte-hell);
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.zaehler-knopf.plus { background: var(--orange); color: #fff; }
+.zaehler-knopf:active { transform: scale(0.94); }
+.zaehler-wert {
+  width: 100%;
+  height: 56px;
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  -moz-appearance: textfield;
+}
+.zaehler-wert::-webkit-inner-spin-button,
+.zaehler-wert::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.zusammenfassung { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.zusammenfassung strong { font-size: 20px; color: var(--orange); }
+
+.ergebnis-zeile { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: start; }
+.ergebnis-zeile span { line-height: 52px; font-size: 22px; font-weight: 800; }
+.ergebnis-zeile .eingabe { text-align: center; }
+
+/* ---------- Tagesform 1–5 ---------- */
+.bewertung { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bewertung + .bewertung { margin-top: 10px; }
+.bewertung-knoepfe { display: flex; gap: 6px; }
+.bewertung-knoepfe button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--karte-hell);
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bewertung-knoepfe button.aktiv { background: var(--orange); color: #fff; }
+
+/* ---------- Knöpfe ---------- */
+.knopf-haupt {
+  width: 100%;
+  height: 60px;
+  border: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--orange), var(--orange-dunkel));
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 122, 26, 0.25);
+}
+.knopf-haupt:active { transform: scale(0.98); }
+.knopf-zweit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--karte-hell);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.knopf-breit { width: 100%; height: 56px; }
+.zeile-knoepfe { display: flex; justify-content: flex-end; margin-top: 10px; }
+.knopf-x {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-leise);
+  font-size: 24px;
+  cursor: pointer;
+}
+.knopf-x:active { background: var(--karte-hell); }
+
+/* ---------- Spielfeld (Wurfkarte) ---------- */
+.spielfeld-rahmen { border-radius: 12px; overflow: hidden; }
+.spielfeld { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; }
+.feld-boden { fill: #1d2029; }
+.feld-linien { fill: none; stroke: rgba(242, 243, 245, 0.28); stroke-width: 3; }
+.feld-zone { fill: rgba(255, 122, 26, 0.07); }
+.feld-korb { fill: none; stroke: var(--orange); stroke-width: 3; }
+.markierung-treffer { fill: var(--gut); stroke: #1d2029; stroke-width: 2; }
+.markierung-fehl { stroke: var(--schwach); stroke-width: 4; stroke-linecap: round; fill: none; }
+
+/* Zonen-Blasen in der Statistik */
+.zone circle { stroke: #1d2029; stroke-width: 3; }
+.zone text { text-anchor: middle; font-family: inherit; fill: #0e1014; }
+.zone-quote { font-size: 17px; font-weight: 900; }
+.zone-anzahl { font-size: 11px; font-weight: 600; }
+.zone.zone-gut circle { fill: var(--gut); }
+.zone.zone-mittel circle { fill: var(--mittel); }
+.zone.zone-schwach circle { fill: var(--schwach); }
+.zone.zone-leer circle { fill: var(--karte-hell); stroke: var(--rand); stroke-dasharray: 4 4; }
+.zone.zone-leer text { fill: var(--text-leise); }
+
+/* ---------- Legende & Chips ---------- */
+.legende { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 6px; font-size: 13px; color: var(--text-leise); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.punkt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.punkt.zone-gut { background: var(--gut); }
+.punkt.zone-mittel { background: var(--mittel); }
+.punkt.zone-schwach { background: var(--schwach); }
+.punkt.serie-training { background: var(--training); }
+.punkt.serie-spiel { background: var(--spiel); }
+
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chip {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip.aktiv { background: var(--text); color: var(--hintergrund); border-color: var(--text); }
+
+/* ---------- Diagramme ---------- */
+.diagramm { position: relative; }
+.diagramm-svg { display: block; width: 100%; height: auto; }
+.raster { stroke: var(--rand); stroke-width: 1; }
+.achse { fill: var(--text-leise); font-size: 10px; font-family: inherit; }
+.linie { fill: none; stroke: var(--text-leise); stroke-width: 2; stroke-linejoin: round; opacity: 0.6; }
+.datenpunkt { stroke: var(--karte); stroke-width: 2; }
+.datenpunkt.training { fill: var(--training); }
+.datenpunkt.spiel { fill: var(--spiel); }
+.tippflaeche { fill: transparent; cursor: pointer; }
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  background: var(--text);
+  color: var(--hintergrund);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.vergleich-zeile + .vergleich-zeile { margin-top: 14px; }
+.vergleich-name { font-weight: 700; margin-bottom: 6px; }
+.vergleich-balken { display: grid; grid-template-columns: 1fr 48px; align-items: center; gap: 10px; }
+.vergleich-balken + .vergleich-balken { margin-top: 4px; }
+.vergleich-balken span { text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.balken { height: 10px; background: var(--karte-hell); border-radius: 99px; overflow: hidden; }
+.balken-gross { height: 14px; }
+.balken-fuellung { height: 100%; background: var(--orange); border-radius: 99px; transition: width 0.4s; }
+.balken-fuellung.training { background: var(--training); }
+.balken-fuellung.spiel { background: var(--spiel); }
+
+/* ---------- Statistik ---------- */
+#filter-typ { margin-bottom: 12px; }
+.gesamt-karte { text-align: center; padding: 24px 16px; }
+.gesamt-quote {
+  font-size: 68px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.gesamt-text { margin-top: 8px; color: var(--text-leise); }
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--karte-hell);
+  text-align: left;
+}
+.form strong { display: block; }
+.form small { color: var(--text-leise); font-size: 13px; }
+.form-besser strong, small.form-besser { color: var(--gut); }
+.form-schlechter strong, small.form-schlechter { color: var(--schwach); }
+.mini-balken { display: flex; align-items: flex-end; gap: 3px; height: 36px; flex-shrink: 0; }
+.mini-balken span { width: 7px; background: var(--orange); border-radius: 4px 4px 0 0; }
+
+.abschnitt-titel {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-leise);
+  margin: 22px 4px 8px;
+}
+.art-zeile + .art-zeile { margin-top: 16px; }
+.art-zeile-kopf {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.art-zeile-kopf small { color: var(--text-leise); font-weight: 500; font-size: 13px; }
+
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kachel { background: var(--karte-hell); border-radius: 12px; padding: 12px 8px; text-align: center; }
+.kachel strong { display: block; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kachel span { font-size: 11px; color: var(--text-leise); font-weight: 600; }
+
+.rekord {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rand);
+}
+.rekord:last-child { border-bottom: 0; }
+.rekord span { font-weight: 600; }
+.rekord strong { color: var(--orange); font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.rekord small { grid-column: 1 / -1; color: var(--text-leise); font-size: 13px; }
+
+/* ---------- Liste der Einträge ---------- */
+.eintrags-liste { list-style: none; }
+.eintrag {
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+.eintrag summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.eintrag summary::-webkit-details-marker { display: none; }
+.eintrag-info { flex: 1; min-width: 0; }
+.eintrag-titel { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.eintrag-details { margin-top: 4px; font-size: 13px; color: var(--text-leise); }
+.eintrag-quote { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.eintrag-mehr { padding: 0 16px 16px; font-size: 14px; color: var(--text-leise); line-height: 1.5; }
+.eintrag-mehr p + p { margin-top: 4px; }
+.eintrag-mehr strong { color: var(--text); }
+.notiz { margin-top: 8px !important; padding: 10px 12px; background: var(--karte-hell); border-radius: 10px; color: var(--text); white-space: pre-wrap; }
+.mini-feld { margin-top: 10px; border-radius: 10px; overflow: hidden; }
+.mini-feld .spielfeld { cursor: default; }
+.knopf-loeschen {
+  margin-top: 12px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 90, 95, 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--schwach);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.abzeichen {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.abzeichen.training { background: rgba(90, 169, 255, 0.16); color: var(--training); }
+.abzeichen.spiel { background: rgba(255, 122, 26, 0.18); color: var(--orange); }
+.abzeichen.zuhause { background: rgba(62, 207, 142, 0.15); color: var(--gut); margin-left: 8px; vertical-align: 1px; }
+
+/* ---------- Ziele ---------- */
+.ziel .karten-kopf { margin-bottom: 2px; }
+.ziel-zahlen { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 8px; color: var(--text-leise); font-size: 14px; }
+.ziel-zahlen strong { font-size: 30px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+.ziel-erreicht { border-color: rgba(62, 207, 142, 0.5); }
+.ziel-erreicht .balken-fuellung { background: var(--gut); }
+.status-gut { color: var(--gut); font-weight: 700; }
+.status-schwach { color: var(--schwach); font-weight: 700; }
+
+/* ---------- Trainingsplan ---------- */
+.tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.tag {
+  height: 58px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--karte);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.tag small { font-size: 11px; color: var(--text-leise); font-weight: 600; }
+.tag.heute { border-color: var(--orange); }
+.tag.fertig small { color: var(--gut); }
+.tag.aktiv { background: var(--orange); border-color: var(--orange); color: #fff; }
+.tag.aktiv small { color: rgba(255, 255, 255, 0.85); }
+
+.plan-liste { list-style: none; margin-top: 12px; }
+.uebung { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--rand); }
+.uebung label { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.uebung input { position: absolute; opacity: 0; pointer-events: none; }
+.haken {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 2px solid var(--rand);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.uebung input:checked + .haken { background: var(--orange); border-color: var(--orange); }
+.uebung input:checked + .haken::after { content: '✓'; color: #fff; font-weight: 900; }
+.uebung input:focus-visible + .haken { outline: 2px solid var(--orange); outline-offset: 2px; }
+.uebung.erledigt .uebung-text { color: var(--text-leise); text-decoration: line-through; }
+.uebung-text { line-height: 1.35; }
+
+.haken-zeile { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.haken-zeile input { width: 22px; height: 22px; accent-color: var(--orange); }
+
+/* ---------- Navigation unten ---------- */
+.navigation {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(14, 16, 20, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--rand);
+  z-index: 10;
+}
+.nav-knopf {
+  flex: 1;
+  max-width: 110px;
+  height: 58px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-leise);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.nav-knopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-knopf.aktiv { color: var(--orange); background: rgba(255, 122, 26, 0.1); }
+
+/* ---------- Kurze Meldung ---------- */
+.meldung {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: var(--hintergrund);
+  padding: 12px 20px;
+  border-radius: 99px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 20;
+}
+.meldung.sichtbar { opacity: 1; transform: translateX(-50%) translateY(0); }

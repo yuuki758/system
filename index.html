@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+
+  <!-- Damit die App auf dem iPhone-Startbildschirm wie eine echte App aussieht -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="System">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+  <title>System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="kopf">
+    <h1>System<span>.</span></h1>
+    <p class="untertitel" id="untertitel">Würfe eintragen</p>
+  </header>
+
+  <main>
+    <!-- ================= ANSICHT: Eintragen ================= -->
+    <section id="ansicht-eintragen" class="ansicht aktiv">
+      <form id="formular-eintrag" novalidate>
+
+        <div class="karte">
+          <label class="feld-label" for="eingabe-datum">Datum</label>
+          <input type="date" id="eingabe-datum" class="eingabe">
+
+          <span class="feld-label">Art</span>
+          <div class="umschalter" id="umschalter-typ">
+            <button type="button" class="umschalter-knopf aktiv" data-wert="training">Training</button>
+            <button type="button" class="umschalter-knopf" data-wert="spiel">Spiel</button>
+          </div>
+        </div>
+
+        <!-- Funktion 3: Wurfkarte zum Antippen -->
+        <div class="karte">
+          <div class="karten-kopf">
+            <h3>Wurfkarte</h3>
+            <span class="hinweis" id="karten-info">Tippe, wo du geworfen hast</span>
+          </div>
+          <div class="umschalter umschalter-klein" id="karten-modus">
+            <button type="button" class="umschalter-knopf aktiv modus-treffer" data-wert="treffer">✓ Treffer</button>
+            <button type="button" class="umschalter-knopf modus-fehl" data-wert="fehl">✗ Fehlwurf</button>
+          </div>
+          <div id="wurfkarte-eingabe" class="spielfeld-rahmen"></div>
+          <div class="zeile-knoepfe">
+            <button type="button" class="knopf-zweit" id="knopf-rueckgaengig">↶ Rückgängig</button>
+          </div>
+          <p class="hinweis">Jeder Wurf auf der Karte zählt automatisch unten mit. Freiwürfe trägst du direkt bei den Zählern ein.</p>
+        </div>
+
+        <!-- Funktion 1: Zähler pro Wurfart (JavaScript baut sie hier hinein) -->
+        <div id="wurfart-karten"></div>
+
+        <div class="karte zusammenfassung">
+          <span>Gesamt</span>
+          <strong id="vorschau-gesamt">–</strong>
+        </div>
+
+        <!-- Funktion 4: Spielstatistik (nur bei "Spiel" sichtbar) -->
+        <div class="karte" id="karte-spiel" hidden>
+          <h3 class="karten-titel">Spielstatistik</h3>
+          <label class="feld-label" for="spiel-gegner">Gegner</label>
+          <input type="text" id="spiel-gegner" class="eingabe" placeholder="z. B. TSV Musterstadt" autocomplete="off">
+
+          <span class="feld-label">Ergebnis</span>
+          <div class="ergebnis-zeile">
+            <input type="number" inputmode="numeric" min="0" id="ergebnis-wir" class="eingabe" placeholder="Wir" aria-label="Punkte deines Teams">
+            <span>:</span>
+            <input type="number" inputmode="numeric" min="0" id="ergebnis-gegner" class="eingabe" placeholder="Gegner" aria-label="Punkte des Gegners">
+          </div>
+
+          <div id="spiel-zaehler"></div>
+          <p class="hinweis" id="punkte-hinweis">Punkte werden aus deinen Treffern berechnet. Du kannst sie ändern.</p>
+        </div>
+
+        <!-- Funktion 10: Tagesform -->
+        <div class="karte">
+          <h3 class="karten-titel">Tagesform <span class="hinweis">1 = schlecht · 5 = top</span></h3>
+          <div id="tagesform-zeilen"></div>
+        </div>
+
+        <!-- Funktion 11: Notiz -->
+        <div class="karte">
+          <label class="karten-titel" for="eingabe-notiz">Notiz</label>
+          <textarea id="eingabe-notiz" class="eingabe textfeld" rows="3" placeholder="Was lief gut? Woran willst du arbeiten?"></textarea>
+        </div>
+
+        <button type="submit" class="knopf-haupt">Speichern</button>
+      </form>
+    </section>
+
+    <!-- ================= ANSICHT: Statistik ================= -->
+    <section id="ansicht-statistik" class="ansicht">
+      <div class="umschalter" id="filter-typ">
+        <button type="button" class="umschalter-knopf aktiv" data-wert="alle">Alle</button>
+        <button type="button" class="umschalter-knopf" data-wert="training">Training</button>
+        <button type="button" class="umschalter-knopf" data-wert="spiel">Spiel</button>
+      </div>
+
+      <div class="karte gesamt-karte">
+        <div class="feld-label">Trefferquote gesamt</div>
+        <div class="gesamt-quote" id="stat-gesamt-quote">–</div>
+        <div class="gesamt-text" id="stat-gesamt-text">Noch keine Würfe eingetragen</div>
+        <div id="stat-form"></div>
+      </div>
+
+      <h2 class="abschnitt-titel">Pro Wurfart</h2>
+      <div class="karte" id="stat-pro-art"></div>
+
+      <h2 class="abschnitt-titel">Wurfkarte nach Zonen</h2>
+      <div class="karte">
+        <div id="stat-zonen" class="spielfeld-rahmen"></div>
+        <div class="legende">
+          <span><i class="punkt zone-gut"></i>stark</span>
+          <span><i class="punkt zone-mittel"></i>okay</span>
+          <span><i class="punkt zone-schwach"></i>ausbaufähig</span>
+        </div>
+        <p class="hinweis" id="stat-zonen-hinweis"></p>
+      </div>
+
+      <h2 class="abschnitt-titel">Quote über die Zeit</h2>
+      <div class="karte">
+        <div class="chips" id="diagramm-art"></div>
+        <div class="legende">
+          <span><i class="punkt serie-training"></i>Training</span>
+          <span><i class="punkt serie-spiel"></i>Spiel</span>
+        </div>
+        <div id="stat-verlauf" class="diagramm"></div>
+      </div>
+
+      <h2 class="abschnitt-titel">Training vs. Spiel</h2>
+      <div class="karte">
+        <div class="legende">
+          <span><i class="punkt serie-training"></i>Training</span>
+          <span><i class="punkt serie-spiel"></i>Spiel</span>
+        </div>
+        <div id="stat-vergleich"></div>
+      </div>
+
+      <h2 class="abschnitt-titel">Spiele im Schnitt</h2>
+      <div class="karte" id="stat-spiele"></div>
+
+      <h2 class="abschnitt-titel">Serien & Rekorde</h2>
+      <div class="karte" id="stat-rekorde"></div>
+
+      <h2 class="abschnitt-titel">Einträge</h2>
+      <ul id="liste-eintraege" class="eintrags-liste"></ul>
+    </section>
+
+    <!-- ================= ANSICHT: Ziele ================= -->
+    <section id="ansicht-ziele" class="ansicht">
+      <div id="ziele-liste"></div>
+
+      <h2 class="abschnitt-titel">Neues Ziel</h2>
+      <form class="karte" id="formular-ziel" novalidate>
+        <label class="feld-label" for="ziel-art">Wurfart</label>
+        <select id="ziel-art" class="eingabe"></select>
+
+        <div class="zwei-spalten">
+          <div>
+            <label class="feld-label" for="ziel-quote">Zielquote in %</label>
+            <input type="number" inputmode="numeric" min="1" max="100" id="ziel-quote" class="eingabe" placeholder="70">
+          </div>
+          <div>
+            <label class="feld-label" for="ziel-bis">Bis</label>
+            <input type="date" id="ziel-bis" class="eingabe">
+          </div>
+        </div>
+
+        <span class="feld-label">Gilt für</span>
+        <div class="umschalter" id="ziel-typ">
+          <button type="button" class="umschalter-knopf aktiv" data-wert="alle">Alle</button>
+          <button type="button" class="umschalter-knopf" data-wert="training">Training</button>
+          <button type="button" class="umschalter-knopf" data-wert="spiel">Spiel</button>
+        </div>
+        <button type="submit" class="knopf-haupt abstand-oben">Ziel anlegen</button>
+      </form>
+      <p class="hinweis">Gemessen wird deine Quote aus den letzten 5 Einträgen mit dieser Wurfart.</p>
+    </section>
+
+    <!-- ================= ANSICHT: Trainingsplan ================= -->
+    <section id="ansicht-plan" class="ansicht">
+      <div class="tage" id="plan-tage"></div>
+
+      <div class="karte">
+        <div class="karten-kopf">
+          <h3 id="plan-tag-titel">Heute</h3>
+          <span class="hinweis" id="plan-fortschritt-text"></span>
+        </div>
+        <div class="balken"><div class="balken-fuellung" id="plan-fortschritt"></div></div>
+        <ul id="plan-liste" class="plan-liste"></ul>
+      </div>
+
+      <h2 class="abschnitt-titel">Übung hinzufügen</h2>
+      <form class="karte" id="formular-uebung" novalidate>
+        <input type="text" id="uebung-text" class="eingabe" placeholder="z. B. 50 Freiwürfe" autocomplete="off">
+        <label class="haken-zeile">
+          <input type="checkbox" id="uebung-zuhause">
+          <span>Ohne Korb (für zu Hause)</span>
+        </label>
+        <button type="submit" class="knopf-haupt abstand-oben">Hinzufügen</button>
+      </form>
+    </section>
+
+    <!-- ================= ANSICHT: Mehr / Backup ================= -->
+    <section id="ansicht-mehr" class="ansicht">
+      <div class="karte">
+        <h3 class="karten-titel">Backup</h3>
+        <p class="text" id="backup-info"></p>
+        <button type="button" class="knopf-haupt abstand-oben" id="knopf-export">Daten exportieren</button>
+        <label class="knopf-zweit knopf-breit abstand-oben">
+          Daten importieren
+          <input type="file" id="datei-import" accept=".json,application/json" hidden>
+        </label>
+        <p class="hinweis">Beim Importieren werden die aktuellen Daten durch die aus der Datei ersetzt.</p>
+      </div>
+
+      <div class="karte">
+        <h3 class="karten-titel">Tipp fürs iPhone</h3>
+        <p class="text">Öffne die App in Safari → Teilen-Symbol → „Zum Home-Bildschirm“. Benutze danach immer das Icon auf dem Startbildschirm, denn dort liegen deine Daten. Mach regelmäßig ein Backup.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigation unten -->
+  <nav class="navigation">
+    <button type="button" class="nav-knopf aktiv" data-ansicht="eintragen">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Eintragen
+    </button>
+    <button type="button" class="nav-knopf" data-ansicht="statistik">
+      <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-7"/></svg>Statistik
+    </button>
+    <button type="button" class="nav-knopf" data-ansicht="ziele">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Ziele
+    </button>
+    <button type="button" class="nav-knopf" data-ansicht="plan">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Plan
+    </button>
+    <button type="button" class="nav-knopf" data-ansicht="mehr">
+      <svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></svg>Backup
+    </button>
+  </nav>
+
+  <div id="meldung" class="meldung" role="status"></div>
+
+  <!-- Reihenfolge: erst Bausteine (Daten, Rechnen, Zeichnen), dann Ansichten, zuletzt der Start -->
+  <script src="js/speicher.js"></script>
+  <script src="js/statistik.js"></script>
+  <script src="js/wurfkarte.js"></script>
+  <script src="js/diagramme.js"></script>
+  <script src="js/hilfen.js"></script>
+  <script src="js/eintragen.js"></script>
+  <script src="js/auswertung.js"></script>
+  <script src="js/ziele.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
