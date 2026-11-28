@@ -17,8 +17,17 @@ const FELD = {
   dreierRadius: 225,  // 6,75 m
   eckeX: 30,          // in den Ecken ist die Dreierlinie gerade (0,9 m vom Rand)
   eckeY: 100,
-  korbNah: 70,        // bis ca. 2 m = Korbleger
+  freiwurfY: 193,     // Freiwurflinie (5,8 m von der Grundlinie)
+  freiwurfLinks: 168, // so breit wie die Zone
+  freiwurfRechts: 332,
+  freiwurfToleranz: 20, // so weit daneben darf man tippen (Finger sind ungenau)
 };
+
+// Liegt der Tipp auf der Freiwurflinie?
+function istFreiwurflinie(x, y) {
+  return Math.abs(y - FELD.freiwurfY) <= FELD.freiwurfToleranz &&
+    x >= FELD.freiwurfLinks - 10 && x <= FELD.freiwurfRechts + 10;
+}
 
 function abstandZumKorb(x, y) {
   return Math.hypot(x - FELD.korbX, y - FELD.korbY);
@@ -31,18 +40,20 @@ function winkelZumKorb(x, y) {
 
 // Welche Wurfart ist an dieser Stelle?
 function artFuerPosition(x, y) {
+  // Die Wurfkarte kennt nur Freiwurf, Mitteldistanz und Dreier.
+  // Korbleger werden unten bei den Zählern eingetragen.
+  if (istFreiwurflinie(x, y)) return 'freiwurf';
   const inEcke = y <= FELD.eckeY && (x < FELD.eckeX || x > FELD.breite - FELD.eckeX);
   if (inEcke || abstandZumKorb(x, y) > FELD.dreierRadius) return 'dreier';
-  if (abstandZumKorb(x, y) < FELD.korbNah) return 'korbleger';
   return 'mitteldistanz';
 }
 
 // Zonen für die farbige Auswertung (x/y = wo die Zahl angezeigt wird)
 const ZONEN = [
-  { id: 'korb',   name: 'Am Korb',             gruppe: 'korb',   x: 250, y: 100 },
+  { id: 'fw',     name: 'Freiwurf',            gruppe: 'freiwurf', x: 250, y: 140 },
   { id: 'md-l2',  name: 'Grundlinie links',    gruppe: 'mitte',  x: 112, y: 92 },
   { id: 'md-l1',  name: '45° links',           gruppe: 'mitte',  x: 150, y: 175 },
-  { id: 'md-m',   name: 'Freiwurflinie',       gruppe: 'mitte',  x: 250, y: 215 },
+  { id: 'md-m',   name: 'Mitte (Mitteldistanz)', gruppe: 'mitte', x: 250, y: 228 },
   { id: 'md-r1',  name: '45° rechts',          gruppe: 'mitte',  x: 350, y: 175 },
   { id: 'md-r2',  name: 'Grundlinie rechts',   gruppe: 'mitte',  x: 388, y: 92 },
   { id: 'd-l2',   name: 'Ecke links (3P)',     gruppe: 'dreier', x: 40,  y: 150 },
@@ -55,14 +66,14 @@ const ZONEN = [
 // Ab welcher Quote eine Zone "stark" (gut) oder "okay" (mittel) ist –
 // je weiter weg, desto niedriger die Grenze.
 const ZONEN_GRENZEN = {
-  korb:   { gut: 60, mittel: 45 },
+  freiwurf: { gut: 75, mittel: 60 },
   mitte:  { gut: 45, mittel: 35 },
   dreier: { gut: 38, mittel: 28 },
 };
 
 function zoneFuer(x, y) {
   const art = artFuerPosition(x, y);
-  if (art === 'korbleger') return 'korb';
+  if (art === 'freiwurf') return 'fw';
   const w = winkelZumKorb(x, y);
   let seite = 'm';
   if (w < -55) seite = 'l2';
@@ -111,7 +122,8 @@ function beschreibeWurfkarte(eintraege) {
 
   // Verteilung nach Entfernung
   const anteil = (art) => wuerfe.filter((w) => w.art === art).length;
-  saetze.push(`Verteilung: ${prozent(anteil('korbleger'), wuerfe.length)} am Korb, ${prozent(anteil('mitteldistanz'), wuerfe.length)} Mitteldistanz, ${prozent(anteil('dreier'), wuerfe.length)} Dreier.`);
+  const fw = anteil('freiwurf');
+  saetze.push(`Verteilung: ${prozent(fw, wuerfe.length)} Freiwürfe, ${prozent(anteil('mitteldistanz'), wuerfe.length)} Mitteldistanz, ${prozent(anteil('dreier'), wuerfe.length)} Dreier.`);
 
   // Die 3 Zonen mit den meisten Würfen
   const mitWuerfen = ZONEN
@@ -131,7 +143,7 @@ function beschreibeWurfkarte(eintraege) {
   }
 
   // Links gegen rechts (vom Korb aus gesehen)
-  const seite = (f) => wuerfe.filter((w) => f(winkelZumKorb(w.x, w.y)) && w.zone !== 'korb');
+  const seite = (f) => wuerfe.filter((w) => f(winkelZumKorb(w.x, w.y)) && w.zone !== 'fw');
   const links = seite((w) => w < -18);
   const rechts = seite((w) => w > 18);
   if (links.length >= 3 && rechts.length >= 3) {
@@ -163,6 +175,7 @@ function spielfeldSvg(id, inhalt = '') {
         <path d="M 190 469 A 60 60 0 0 1 310 469"/>
         <line x1="220" y1="40" x2="280" y2="40"/>
       </g>
+      <line x1="168" y1="193" x2="332" y2="193" class="feld-freiwurf"/>
       <circle cx="250" cy="52.5" r="8" class="feld-korb"/>
       <g id="${id}-inhalt">${inhalt}</g>
     </svg>`;

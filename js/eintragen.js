@@ -7,8 +7,8 @@ let gewaehlterTyp = 'training';   // 'training' oder 'spiel'
 let kartenWuerfe = [];            // Würfe auf der Wurfkarte, in Tipp-Reihenfolge
 let kartenModusTreffer = true;    // true = nächster Tipp ist ein Treffer
 let punkteManuell = false;        // hat der Nutzer die Punkte selbst geändert?
-// Welche Unterart bekommt ein Tipp auf die Wurfkarte?
-const kartenUnterart = { korbleger: 'rechts', wurf: 'stand' }; // wurf = Mitteldistanz + Dreier
+// Stand oder Bewegung für Mitteldistanz/Dreier, die auf der Wurfkarte getippt werden
+let kartenBewegung = 'stand';
 const tagesform = { schlaf: null, energie: null, stimmung: null };
 
 // TAGESFORM_WERTE steht in statistik.js (wird auch fürs Diagramm gebraucht)
@@ -60,11 +60,9 @@ function baueEintragsFormular() {
       </div>`;
   }).join('');
 
-  // Auswahl für Würfe auf der Wurfkarte
-  const chips = (liste, aktiv) => liste.map((u) =>
-    `<button type="button" class="chip ${u.id === aktiv ? 'aktiv' : ''}" data-wert="${u.id}">${u.name.replace('Aus dem ', '').replace('Aus der ', '')}</button>`).join('');
-  document.getElementById('karte-korbleger').innerHTML = chips(UNTERARTEN.korbleger, kartenUnterart.korbleger);
-  document.getElementById('karte-bewegung').innerHTML = chips(UNTERARTEN.mitteldistanz, kartenUnterart.wurf);
+  // Auswahl Stand/Bewegung für Würfe auf der Wurfkarte
+  document.getElementById('karte-bewegung').innerHTML = UNTERARTEN.mitteldistanz.map((u) =>
+    `<button type="button" class="chip ${u.id === kartenBewegung ? 'aktiv' : ''}" data-wert="${u.id}">${u.name.replace('Aus dem ', '').replace('Aus der ', '')}</button>`).join('');
 
   // Zähler für die Spielstatistik
   document.getElementById('spiel-zaehler').innerHTML =
@@ -163,7 +161,8 @@ function tippeAufWurfkarte(ereignis) {
     y: Math.round(p.y),
     treffer: kartenModusTreffer,
     art: art,
-    unterart: art === 'korbleger' ? kartenUnterart.korbleger : kartenUnterart.wurf,
+    // Stand/Bewegung nur bei Mitteldistanz und Dreier
+    unterart: art === 'mitteldistanz' || art === 'dreier' ? kartenBewegung : null,
     zone: zoneFuer(p.x, p.y),
   };
   kartenWuerfe.push(wurf);
@@ -310,8 +309,7 @@ function starteEintragen() {
 
   richteUmschalterEin('umschalter-typ', waehleTyp);
   richteUmschalterEin('karten-modus', (wert) => { kartenModusTreffer = wert === 'treffer'; });
-  richteUmschalterEin('karte-korbleger', (wert) => { kartenUnterart.korbleger = wert; });
-  richteUmschalterEin('karte-bewegung', (wert) => { kartenUnterart.wurf = wert; });
+  richteUmschalterEin('karte-bewegung', (wert) => { kartenBewegung = wert; });
   document.getElementById('wurfkarte-svg').addEventListener('click', tippeAufWurfkarte);
   document.getElementById('knopf-rueckgaengig').addEventListener('click', macheKartenWurfRueckgaengig);
   document.getElementById('tagesform-zeilen').addEventListener('click', tippeTagesform);
