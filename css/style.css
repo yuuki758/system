@@ -546,6 +546,33 @@ select.eingabe {
 .nav-knopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-knopf.aktiv { color: var(--orange); background: rgba(255, 122, 26, 0.1); }
 
+/* ---------- Claude-Knopf, Wurfkarte-Text, Fortschritt ---------- */
+.knopf-claude {
+  width: 100%;
+  height: 52px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(255, 122, 26, 0.45);
+  border-radius: var(--radius);
+  background: rgba(255, 122, 26, 0.1);
+  color: var(--orange);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.knopf-claude:active { transform: scale(0.98); }
+.satz-liste { list-style: none; margin: 10px 0 6px; }
+.satz-liste li { padding: 7px 0 7px 16px; position: relative; line-height: 1.45; font-size: 14px; border-top: 1px solid var(--rand); }
+.satz-liste li::before { content: ''; position: absolute; left: 2px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.legende-x { color: var(--schwach); font-weight: 900; margin-right: 6px; }
+.chips-klein { margin-top: 8px; }
+.chips-klein .chip { font-size: 12px; padding: 0 10px; height: 30px; }
+#diagramm-art { flex-wrap: wrap; }
+.chip-trenner { flex-basis: 100%; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-leise); margin-top: 4px; }
+.trendlinie { fill: none; stroke: var(--text); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.55; }
+.datenpunkt.misch { fill: #c58cff; }
+.punkt.serie-misch { background: #c58cff; }
+
 /* ---------- Video-Analyse ---------- */
 .tipp-liste { list-style: none; margin-bottom: 8px; }
 .tipp-liste li { padding: 6px 0 6px 26px; position: relative; color: var(--text-leise); line-height: 1.4; }

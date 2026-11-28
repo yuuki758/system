@@ -101,6 +101,10 @@
 
     <!-- ================= ANSICHT: Statistik ================= -->
     <section id="ansicht-statistik" class="ansicht">
+      <button type="button" class="knopf-claude" id="knopf-claude">
+        <span>🤖</span> Für Claude kopieren
+      </button>
+
       <div class="umschalter" id="filter-typ">
         <button type="button" class="umschalter-knopf aktiv" data-wert="alle">Alle</button>
         <button type="button" class="umschalter-knopf" data-wert="training">Training</button>
@@ -117,25 +121,37 @@
       <h2 class="abschnitt-titel">Pro Wurfart</h2>
       <div class="karte" id="stat-pro-art"></div>
 
-      <h2 class="abschnitt-titel">Wurfkarte nach Zonen</h2>
+      <h2 class="abschnitt-titel">Wurfkarte</h2>
       <div class="karte">
+        <div class="umschalter umschalter-klein" id="zonen-ansicht">
+          <button type="button" class="umschalter-knopf aktiv" data-wert="zonen">Zonen</button>
+          <button type="button" class="umschalter-knopf" data-wert="wuerfe">Alle Würfe</button>
+        </div>
         <div id="stat-zonen" class="spielfeld-rahmen"></div>
-        <div class="legende">
+        <div class="legende" id="legende-zonen">
           <span><i class="punkt zone-gut"></i>stark</span>
           <span><i class="punkt zone-mittel"></i>okay</span>
           <span><i class="punkt zone-schwach"></i>ausbaufähig</span>
         </div>
+        <div class="legende" id="legende-wuerfe" hidden>
+          <span><i class="punkt zone-gut"></i>Treffer</span>
+          <span><b class="legende-x">✕</b>Fehlwurf</span>
+        </div>
+        <ul class="satz-liste" id="stat-zonen-text"></ul>
         <p class="hinweis" id="stat-zonen-hinweis"></p>
       </div>
 
-      <h2 class="abschnitt-titel">Quote über die Zeit</h2>
+      <h2 class="abschnitt-titel">Fortschritt</h2>
       <div class="karte">
         <div class="chips" id="diagramm-art"></div>
+        <div class="chips chips-klein" id="diagramm-zeit"></div>
         <div class="legende">
           <span><i class="punkt serie-training"></i>Training</span>
           <span><i class="punkt serie-spiel"></i>Spiel</span>
+          <span><i class="punkt serie-misch"></i>beides</span>
         </div>
         <div id="stat-verlauf" class="diagramm"></div>
+        <p class="hinweis" id="stat-verlauf-hinweis"></p>
       </div>
 
       <h2 class="abschnitt-titel">Training vs. Spiel</h2>
@@ -326,6 +342,7 @@
   <script src="js/backup.js"></script>
   <script src="js/videoanalyse.js"></script>
   <script src="js/video.js"></script>
+  <script src="js/claude.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

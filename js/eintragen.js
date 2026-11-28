@@ -9,11 +9,7 @@ let kartenModusTreffer = true;    // true = nächster Tipp ist ein Treffer
 let punkteManuell = false;        // hat der Nutzer die Punkte selbst geändert?
 const tagesform = { schlaf: null, energie: null, stimmung: null };
 
-const TAGESFORM_WERTE = [
-  { id: 'schlaf',   name: 'Schlaf' },
-  { id: 'energie',  name: 'Energie' },
-  { id: 'stimmung', name: 'Stimmung' },
-];
+// TAGESFORM_WERTE steht in statistik.js (wird auch fürs Diagramm gebraucht)
 
 // ---------- Aufbau ----------
 
@@ -131,7 +127,7 @@ function zaehleKartenWurf(wurf, richtung) {
 }
 
 function zeichneKartenWuerfe() {
-  document.getElementById('wurfkarte-svg-inhalt').innerHTML = kartenWuerfe.map(wurfMarkierung).join('');
+  document.getElementById('wurfkarte-svg-inhalt').innerHTML = kartenWuerfe.map((w) => wurfMarkierung(w)).join('');
 
   const info = document.getElementById('karten-info');
   const letzter = kartenWuerfe[kartenWuerfe.length - 1];

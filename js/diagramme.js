@@ -3,9 +3,15 @@
 // Ohne fremde Bibliothek, damit die App auch offline läuft.
 // =========================================================
 
-// Liniendiagramm: Quote pro Eintrag über die Zeit.
-// punkte = [{ datum, typ, quote, treffer, versuche }, ...] (älteste zuerst)
-function zeichneLinienDiagramm(container, punkte) {
+// Prozent-Skala (Trefferquote) und 1–5-Skala (Tagesform)
+const SKALA_PROZENT = { min: 0, max: 100, linien: [0, 25, 50, 75, 100], text: (w) => w + '%' };
+const SKALA_FORM = { min: 1, max: 5, linien: [1, 2, 3, 4, 5], text: (w) => String(w) };
+
+// Liniendiagramm über die Zeit.
+// punkte = [{ wert, typ, titel, kurz, text }, ...] (älteste zuerst)
+//   typ = 'training' | 'spiel' | 'misch' (bestimmt die Farbe)
+//   titel/text = was beim Antippen erscheint, kurz = Beschriftung unten
+function zeichneLinienDiagramm(container, punkte, skala = SKALA_PROZENT) {
   if (punkte.length < 2) {
     container.innerHTML = '<p class="leer">Ab 2 Einträgen siehst du hier deinen Verlauf.</p>';
     return;
@@ -14,28 +20,38 @@ function zeichneLinienDiagramm(container, punkte) {
   const B = 340, H = 200;                       // Größe der Zeichenfläche
   const links = 36, rechts = 12, oben = 12, unten = 26;
   const x = (i) => links + (i * (B - links - rechts)) / (punkte.length - 1);
-  const y = (q) => oben + ((100 - q) * (H - oben - unten)) / 100;
+  const y = (w) => oben + ((skala.max - w) * (H - oben - unten)) / (skala.max - skala.min);
 
   let svg = `<svg viewBox="0 0 ${B} ${H}" class="diagramm-svg">`;
 
-  // Hilfslinien bei 0, 25, 50, 75, 100 %
-  for (const q of [0, 25, 50, 75, 100]) {
-    svg += `<line x1="${links}" x2="${B - rechts}" y1="${y(q)}" y2="${y(q)}" class="raster"/>`;
-    svg += `<text x="${links - 6}" y="${y(q) + 4}" class="achse" text-anchor="end">${q}%</text>`;
+  // Waagerechte Hilfslinien
+  for (const w of skala.linien) {
+    svg += `<line x1="${links}" x2="${B - rechts}" y1="${y(w)}" y2="${y(w)}" class="raster"/>`;
+    svg += `<text x="${links - 6}" y="${y(w) + 4}" class="achse" text-anchor="end">${skala.text(w)}</text>`;
   }
 
-  // Datum unter erstem und letztem Punkt
-  svg += `<text x="${x(0)}" y="${H - 6}" class="achse" text-anchor="start">${datumKurz(punkte[0].datum)}</text>`;
-  svg += `<text x="${x(punkte.length - 1)}" y="${H - 6}" class="achse" text-anchor="end">${datumKurz(punkte[punkte.length - 1].datum)}</text>`;
+  // Beschriftung unter erstem und letztem Punkt
+  svg += `<text x="${x(0)}" y="${H - 6}" class="achse" text-anchor="start">${punkte[0].kurz}</text>`;
+  svg += `<text x="${x(punkte.length - 1)}" y="${H - 6}" class="achse" text-anchor="end">${punkte[punkte.length - 1].kurz}</text>`;
+
+  // Trendlinie: gleitender Durchschnitt über 5 Punkte (zeigt die Richtung, ohne Zacken)
+  if (punkte.length >= 6) {
+    const trend = punkte.map((_, i) => {
+      const fenster = punkte.slice(Math.max(0, i - 4), i + 1);
+      return fenster.reduce((s, p) => s + p.wert, 0) / fenster.length;
+    });
+    svg += `<path d="${trend.map((w, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(w)}`).join(' ')}" class="trendlinie"/>`;
+  }
 
   // Die Linie
-  const pfad = punkte.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.quote)}`).join(' ');
+  const pfad = punkte.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.wert)}`).join(' ');
   svg += `<path d="${pfad}" class="linie"/>`;
 
   // Punkte (Farbe = Training oder Spiel) + größere unsichtbare Tippflächen
+  const radius = punkte.length > 25 ? 3.5 : 4.5;
   punkte.forEach((p, i) => {
-    svg += `<circle cx="${x(i)}" cy="${y(p.quote)}" r="4.5" class="datenpunkt ${p.typ}"/>`;
-    svg += `<circle cx="${x(i)}" cy="${y(p.quote)}" r="14" class="tippflaeche" data-i="${i}"/>`;
+    svg += `<circle cx="${x(i)}" cy="${y(p.wert)}" r="${radius}" class="datenpunkt ${p.typ}"/>`;
+    svg += `<circle cx="${x(i)}" cy="${y(p.wert)}" r="14" class="tippflaeche" data-i="${i}"/>`;
   });
   svg += '</svg><div class="tooltip" hidden></div>';
   container.innerHTML = svg;
@@ -46,14 +62,16 @@ function zeichneLinienDiagramm(container, punkte) {
     const ziel = ereignis.target.closest('.tippflaeche');
     if (!ziel) return;
     const p = punkte[Number(ziel.dataset.i)];
-    tooltip.innerHTML = `${datumSchoen(p.datum)} · ${p.typ === 'spiel' ? 'Spiel' : 'Training'}<br><strong>${quoteText(p.quote)}</strong> (${p.treffer}/${p.versuche})`;
+    const typText = { training: 'Training', spiel: 'Spiel', misch: 'Training + Spiel' }[p.typ];
+    tooltip.innerHTML = `${p.titel} · ${typText}<br><strong>${p.text}</strong>`;
     tooltip.style.left = (x(Number(ziel.dataset.i)) / B) * 100 + '%';
-    tooltip.style.top = (y(p.quote) / H) * 100 + '%';
+    tooltip.style.top = (y(p.wert) / H) * 100 + '%';
     tooltip.hidden = false;
   };
-  container.addEventListener('pointerover', zeige);
-  container.addEventListener('click', zeige);
-  container.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+  // "onclick =" statt addEventListener: ersetzt den alten Zuhörer beim Neuzeichnen
+  container.onpointerover = zeige;
+  container.onclick = zeige;
+  container.onpointerleave = () => { tooltip.hidden = true; };
 }
 
 // Vergleich Training vs. Spiel: zwei Balken pro Wurfart

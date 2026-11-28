@@ -94,6 +94,59 @@ function zonenBewertung(zone, quote) {
   return 'schwach';
 }
 
+// ---------- Zusammenfassung in Worten ----------
+// Gibt eine Liste kurzer Sätze zurück, z. B.
+// "Am meisten wirfst du von: 45° rechts (12 Würfe, 58 %) …"
+// Wird in der Statistik angezeigt UND im Text für Claude benutzt.
+function beschreibeWurfkarte(eintraege) {
+  const wuerfe = eintraege.flatMap((e) => e.wurfkarte || []);
+  if (wuerfe.length === 0) return [];
+
+  const zonen = summiereZonen(eintraege);
+  const prozent = (t, v) => Math.round((t / v) * 100) + ' %';
+  const treffer = wuerfe.filter((w) => w.treffer).length;
+  const saetze = [];
+
+  saetze.push(`${wuerfe.length} Würfe auf der Wurfkarte: ${treffer} Treffer, ${wuerfe.length - treffer} Fehlwürfe (${prozent(treffer, wuerfe.length)}).`);
+
+  // Verteilung nach Entfernung
+  const anteil = (art) => wuerfe.filter((w) => w.art === art).length;
+  saetze.push(`Verteilung: ${prozent(anteil('korbleger'), wuerfe.length)} am Korb, ${prozent(anteil('mitteldistanz'), wuerfe.length)} Mitteldistanz, ${prozent(anteil('dreier'), wuerfe.length)} Dreier.`);
+
+  // Die 3 Zonen mit den meisten Würfen
+  const mitWuerfen = ZONEN
+    .map((z) => ({ ...z, ...zonen[z.id] }))
+    .filter((z) => z.versuche > 0);
+  const haeufigste = [...mitWuerfen].sort((a, b) => b.versuche - a.versuche).slice(0, 3);
+  saetze.push('Am meisten wirfst du von: ' +
+    haeufigste.map((z) => `${z.name} (${z.treffer}/${z.versuche}, ${prozent(z.treffer, z.versuche)})`).join(', ') + '.');
+
+  // Stärkste und schwächste Zone (erst ab 3 Würfen aussagekräftig)
+  const genug = mitWuerfen.filter((z) => z.versuche >= 3);
+  if (genug.length >= 2) {
+    const q = (z) => z.treffer / z.versuche;
+    const beste = genug.reduce((a, b) => (q(b) > q(a) ? b : a));
+    const schlechteste = genug.reduce((a, b) => (q(b) < q(a) ? b : a));
+    saetze.push(`Stärkste Zone: ${beste.name} (${prozent(beste.treffer, beste.versuche)}). Schwächste Zone: ${schlechteste.name} (${prozent(schlechteste.treffer, schlechteste.versuche)}).`);
+  }
+
+  // Links gegen rechts (vom Korb aus gesehen)
+  const seite = (f) => wuerfe.filter((w) => f(winkelZumKorb(w.x, w.y)) && w.zone !== 'korb');
+  const links = seite((w) => w < -18);
+  const rechts = seite((w) => w > 18);
+  if (links.length >= 3 && rechts.length >= 3) {
+    const t = (liste) => liste.filter((w) => w.treffer).length;
+    saetze.push(`Links triffst du ${prozent(t(links), links.length)} (${t(links)}/${links.length}), rechts ${prozent(t(rechts), rechts.length)} (${t(rechts)}/${rechts.length}).`);
+  }
+
+  // Zonen, in denen du (fast) nie wirfst
+  const nie = ZONEN.filter((z) => zonen[z.id].versuche === 0).map((z) => z.name);
+  if (nie.length > 0 && nie.length < ZONEN.length) {
+    saetze.push(`Noch keine Würfe aus: ${nie.join(', ')}.`);
+  }
+  return saetze;
+}
+
 // ---------- Zeichnen ----------
 
 // Gibt das Spielfeld als SVG-Text zurück. "inhalt" wird obendrauf gezeichnet.
@@ -116,11 +169,12 @@ function spielfeldSvg(id, inhalt = '') {
 }
 
 // Ein Treffer = ausgefüllter Kreis, ein Fehlwurf = X
-function wurfMarkierung(wurf) {
+// groesse < 1 macht die Markierung kleiner (bei sehr vielen Würfen)
+function wurfMarkierung(wurf, groesse = 1) {
   if (wurf.treffer) {
-    return `<circle cx="${wurf.x}" cy="${wurf.y}" r="9" class="markierung-treffer"/>`;
+    return `<circle cx="${wurf.x}" cy="${wurf.y}" r="${9 * groesse}" class="markierung-treffer"/>`;
   }
-  const d = 7;
+  const d = 7 * groesse;
   return `<path d="M ${wurf.x - d} ${wurf.y - d} L ${wurf.x + d} ${wurf.y + d} M ${wurf.x + d} ${wurf.y - d} L ${wurf.x - d} ${wurf.y + d}" class="markierung-fehl"/>`;
 }
 

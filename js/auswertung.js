@@ -5,7 +5,9 @@
 // =========================================================
 
 let gewaehlterFilter = 'alle';  // 'alle', 'training', 'spiel'
-let diagrammArt = 'gesamt';     // welche Wurfart im Verlaufsdiagramm
+let diagrammArt = 'gesamt';     // Wurfart oder Tagesform im Fortschrittsdiagramm
+let diagrammZeit = 'alles';     // Zeitraum im Fortschrittsdiagramm
+let zonenAnsicht = 'zonen';     // 'zonen' (Prozent pro Zone) oder 'wuerfe' (jeder Wurf)
 
 function zeigeStatistik() {
   const alle = sortiereChronologisch(Speicher.alleEintraege());
@@ -70,20 +72,41 @@ function zeigeProArt(eintraege) {
 function zeigeZonen(eintraege) {
   const zonen = summiereZonen(eintraege);
   const anzahl = Object.values(zonen).reduce((s, z) => s + z.versuche, 0);
-  document.getElementById('stat-zonen').innerHTML = spielfeldSvg('zonen-svg', zonenBlasen(zonen));
+
+  // Entweder farbige Zonen oder jeder einzelne Wurf (● Treffer, ✕ Fehlwurf)
+  const groesse = anzahl > 150 ? 0.5 : anzahl > 60 ? 0.75 : 1; // viele Würfe = kleinere Zeichen
+  const inhalt = zonenAnsicht === 'zonen'
+    ? zonenBlasen(zonen)
+    : eintraege.flatMap((e) => e.wurfkarte || []).map((w) => wurfMarkierung(w, groesse)).join('');
+  document.getElementById('stat-zonen').innerHTML = spielfeldSvg('zonen-svg', inhalt);
+  document.getElementById('legende-zonen').hidden = zonenAnsicht !== 'zonen';
+  document.getElementById('legende-wuerfe').hidden = zonenAnsicht === 'zonen';
+
+  // Die Zusammenfassung in Worten
+  document.getElementById('stat-zonen-text').innerHTML =
+    beschreibeWurfkarte(eintraege).map((satz) => `<li>${satz}</li>`).join('');
+
   document.getElementById('stat-zonen-hinweis').textContent = anzahl === 0
     ? 'Noch keine Würfe auf der Wurfkarte. Tippe beim Eintragen aufs Spielfeld.'
-    : `${anzahl} Würfe von der Wurfkarte. Die Grenzen für „stark“ hängen von der Entfernung ab.`;
+    : 'Die Grenzen für „stark“ hängen von der Entfernung ab.';
 }
 
-// ---------- Funktion 6: Diagramme ----------
+// ---------- Funktion 6: Fortschritts-Diagramm ----------
 
 function zeigeVerlauf(eintraege) {
-  const punkte = eintraege
-    .map((e) => ({ datum: e.datum, typ: e.typ, ...werteVonEintrag(e, diagrammArt) }))
-    .filter((p) => p.versuche > 0)
-    .slice(-30); // höchstens die letzten 30 Einträge
-  zeichneLinienDiagramm(document.getElementById('stat-verlauf'), punkte);
+  const f = berechneFortschritt(eintraege, diagrammArt, diagrammZeit, heuteAlsText());
+  zeichneLinienDiagramm(document.getElementById('stat-verlauf'), f.punkte,
+    f.istTagesform ? SKALA_FORM : SKALA_PROZENT);
+
+  const gruppeText = { eintrag: '1 Punkt = 1 Eintrag', woche: '1 Punkt = 1 Woche', monat: '1 Punkt = 1 Monat' }[f.gruppe];
+  const einheit = f.istTagesform ? '1 = schlecht, 5 = top' : 'Trefferquote';
+  document.getElementById('stat-verlauf-hinweis').textContent = f.punkte.length >= 2
+    ? `${gruppeText} · ${einheit}. Die gestrichelte Linie zeigt deinen Trend. Tippe auf einen Punkt für Details.`
+    : '';
+}
+
+function verlaufNeuZeichnen() {
+  zeigeVerlauf(filtereNachTyp(sortiereChronologisch(Speicher.alleEintraege()), gewaehlterFilter));
 }
 
 function zeigeVergleich(alle) {
@@ -171,7 +194,7 @@ function eintragDetailsHtml(e) {
     html += `<p>Schlaf ${t(tf.schlaf)} · Energie ${t(tf.energie)} · Stimmung ${t(tf.stimmung)}</p>`;
   }
   if (e.wurfkarte && e.wurfkarte.length) {
-    html += `<div class="mini-feld">${spielfeldSvg('karte-' + e.id, e.wurfkarte.map(wurfMarkierung).join(''))}</div>`;
+    html += `<div class="mini-feld">${spielfeldSvg('karte-' + e.id, e.wurfkarte.map((w) => wurfMarkierung(w)).join(''))}</div>`;
   }
   if (e.notiz) html += `<p class="notiz">${sicher(e.notiz)}</p>`;
   html += `<button type="button" class="knopf-loeschen" data-id="${e.id}">Eintrag löschen</button>`;
@@ -217,17 +240,23 @@ function zeigeEintragsListe(eintraege) {
 // ---------- Start ----------
 
 function starteAuswertung() {
-  // Chips für das Verlaufsdiagramm
+  // Chips für das Fortschrittsdiagramm: Wurfarten + Tagesform, dann Zeitraum
+  const chip = (a, aktiv) => `<button type="button" class="chip ${a.id === aktiv ? 'aktiv' : ''}" data-wert="${a.id}">${a.name}</button>`;
   document.getElementById('diagramm-art').innerHTML =
-    [{ id: 'gesamt', name: 'Gesamt' }, ...WURFARTEN]
-      .map((a) => `<button type="button" class="chip ${a.id === diagrammArt ? 'aktiv' : ''}" data-wert="${a.id}">${a.name}</button>`)
-      .join('');
+    [{ id: 'gesamt', name: 'Gesamt' }, ...WURFARTEN].map((a) => chip(a, diagrammArt)).join('') +
+    '<span class="chip-trenner">Tagesform</span>' +
+    TAGESFORM_WERTE.map((a) => chip(a, diagrammArt)).join('');
+  document.getElementById('diagramm-zeit').innerHTML = ZEITRAEUME.map((z) => chip(z, diagrammZeit)).join('');
 
   richteUmschalterEin('filter-typ', (wert) => { gewaehlterFilter = wert; zeigeStatistik(); });
-  richteUmschalterEin('diagramm-art', (wert) => {
-    diagrammArt = wert;
-    zeigeVerlauf(filtereNachTyp(sortiereChronologisch(Speicher.alleEintraege()), gewaehlterFilter));
+  richteUmschalterEin('diagramm-art', (wert) => { diagrammArt = wert; verlaufNeuZeichnen(); });
+  richteUmschalterEin('diagramm-zeit', (wert) => { diagrammZeit = wert; verlaufNeuZeichnen(); });
+  richteUmschalterEin('zonen-ansicht', (wert) => {
+    zonenAnsicht = wert;
+    zeigeZonen(filtereNachTyp(sortiereChronologisch(Speicher.alleEintraege()), gewaehlterFilter));
   });
+
+  document.getElementById('knopf-claude').addEventListener('click', kopiereFuerClaude);
 
   document.getElementById('liste-eintraege').addEventListener('click', (ereignis) => {
     const knopf = ereignis.target.closest('.knopf-loeschen');
