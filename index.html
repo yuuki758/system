@@ -302,6 +302,12 @@
       </div>
 
       <div class="karte">
+        <h3 class="karten-titel">Offline-Modus</h3>
+        <p class="text" id="offline-status">Wird vorbereitet &hellip;</p>
+        <p class="hinweis" id="offline-ki"></p>
+      </div>
+
+      <div class="karte">
         <h3 class="karten-titel">Tipp fürs iPhone</h3>
         <p class="text">Öffne die App in Safari → Teilen-Symbol → „Zum Home-Bildschirm“. Benutze danach immer das Icon auf dem Startbildschirm, denn dort liegen deine Daten. Mach regelmäßig ein Backup.</p>
       </div>
@@ -330,6 +336,12 @@
     </button>
   </nav>
 
+  <!-- Erscheint nur, wenn eine neue Version geladen wurde -->
+  <div id="update-hinweis" class="update-hinweis" role="status" hidden>
+    <span>Neue Version ist da</span>
+    <button type="button" class="knopf-zweit" id="knopf-update">Neu laden</button>
+  </div>
+
   <div id="meldung" class="meldung" role="status"></div>
 
   <!-- Reihenfolge: erst Bausteine (Daten, Rechnen, Zeichnen), dann Ansichten, zuletzt der Start -->
@@ -346,6 +358,7 @@
   <script src="js/videoanalyse.js"></script>
   <script src="js/video.js"></script>
   <script src="js/claude.js"></script>
+  <script src="js/offline.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
