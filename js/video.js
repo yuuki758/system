@@ -9,7 +9,7 @@
 //  5. Wir zeigen das Ergebnis mit Skelett und Tipps.
 //
 // Die KI läuft komplett auf deinem Handy. Das Video verlässt es nie.
-// Beim ersten Mal lädt sie ca. 15 MB aus dem Internet (danach im Cache).
+// Beim ersten Mal lädt sie ca. 15 MB aus dem Internet (danach bewahrt sw.js sie auf).
 // =========================================================
 
 const MEDIAPIPE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
